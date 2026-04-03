@@ -21,7 +21,7 @@ from utils.time_utils import Tic
 def create_lseg_map_batch(img_save_dir, camera_height, cs=0.05, gs=1000, depth_sample_rate=100):
     mask_version = 1  # 0, 1
 
-    crop_size = 480  # 480
+    crop_size = 320  # 480
     base_size = 520  # 520
     lang = "door,chair,ground,ceiling,other"
     labels = lang.split(",")
@@ -52,7 +52,9 @@ def create_lseg_map_batch(img_save_dir, camera_height, cs=0.05, gs=1000, depth_s
     text_feats = text_feats.cpu().numpy()
     model = LSegEncNet(lang, arch_option=0, block_depth=0, activation="lrelu", crop_size=crop_size)
     model_state_dict = model.state_dict()
-    pretrained_state_dict = torch.load("lseg/checkpoints/demo_e200.ckpt")
+    #pretrained_state_dict = torch.load("lseg/checkpoints/demo_e200.ckpt")
+    # 添加 weights_only=False 以兼容旧版 .ckpt 文件
+    pretrained_state_dict = torch.load("lseg/checkpoints/demo_e200.ckpt", map_location="cuda", weights_only=False)
     pretrained_state_dict = {k.lstrip("net."): v for k, v in pretrained_state_dict["state_dict"].items()}
     model_state_dict.update(pretrained_state_dict)
     model.load_state_dict(pretrained_state_dict)
